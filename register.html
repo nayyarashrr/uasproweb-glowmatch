@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | GlowMatch</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!--NAVBAR-->
+    <header class="navbar">
+      <div class="logo">Glow<span>Match</span></div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="login.html">Login</a></li>
+          <li><a href="register.html" class="active">Register</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <section class="auth-section">
+      <div class="auth-box">
+        <h2>Buat Akun Baru</h2>
+        <p>Gabung ke GlowMatch dan kenali kulitmu lebih dalam 💕</p>
+
+        <form id="registerForm">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            placeholder="Masukkan username..."
+            required
+          />
+
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Masukkan password..."
+            required
+          />
+
+          <label for="confirmPassword">Konfirmasi Password</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Ulangi password..."
+            required
+          />
+
+          <button type="submit" class="btn-primary">Daftar Sekarang</button>
+          <p class="msg"></p>
+        </form>
+
+        <p class="switch">
+          Sudah punya akun? <a href="login.html">Masuk di sini</a>
+        </p>
+      </div>
+    </section>
+
+    <script>
+      // Ambil data user dari database atau buat array baru
+      const form = document.getElementById("registerForm");
+      const msg = document.querySelector(".msg");
+      
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+      
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const confirmPassword = document.getElementById("confirmPassword").value.trim();
+      
+      if (!username || !password || !confirmPassword) {
+      msg.style.color = "red";
+      msg.textContent = "Semua kolom wajib diisi!";
+      return;
+      }
+
+      if (password !== confirmPassword) {
+        msg.style.color = "red";
+        msg.textContent = "Password tidak cocok!";
+        return;
+      }
+
+      fetch("register.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          username: username,
+          password: password,
+        }),
+      })
+
+      .then((res) => res.json())
+      .then((data) => {
+
+      // data: { status: 'OK'|'EXISTS'|'ERROR'|'NO_POST' , message: '...' }
+      if (data.status === "OK") {
+         msg.style.color = "green";
+         msg.textContent = data.message || "Registrasi berhasil! Mengalihkan ke login...";
+         setTimeout(() => {
+          window.location.href = "login.html";
+        }, 1200);
+      } else if (data.status === "EXISTS") {
+         msg.style.color = "red";
+         msg.textContent = data.message || "Username sudah terdaftar!";
+      } else {
+         msg.style.color = "red";
+         msg.textContent = data.message || "Terjadi kesalahan, coba lagi!";
+         console.error('Register error:', data);
+      }
+        })
+      .catch((err) => {
+         msg.style.color = "red";
+         msg.textContent = "Gagal terhubung ke server!";
+         console.error(err);
+        });
+    });
+
+    </script>
+  </body>
+</html>

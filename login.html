@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | GlowMatch</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header class="navbar">
+      <div class="logo">Glow<span>Match</span></div>
+      <nav>
+        <ul>
+          <li><a href="index.php">Beranda</a></li>
+          <li><a href="login.html" class="active">Login</a></li>
+          <li><a href="register.html">Register</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <section class="auth-section">
+      <div class="auth-box">
+        <h2>Masuk ke Akunmu</h2>
+        <p>Selamat datang kembali di GlowMatch ✨</p>
+
+        <form id="loginForm">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Masukkan username..."
+            required
+          />
+
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Masukkan password..."
+            required
+          />
+
+          <button type="submit" class="btn-primary">Login</button>
+          <p class="msg"></p>
+        </form>
+
+        <p class="switch">
+          Belum punya akun? <a href="register.html">Daftar di sini</a>
+        </p>
+      </div>
+    </section>
+
+    <script>
+      // === SIMULASI DATA PENGGUNA TERDAFTAR ===
+      const form = document.getElementById("loginForm");
+      const msg = document.querySelector(".msg");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        fetch("https://glowmatch.my.id/login.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ username, password }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.status === "OK") {
+              msg.style.color = "green";
+              msg.textContent = "Login berhasil! Mengalihkan...";
+              setTimeout(() => (window.location.href = "index.php"), 1200);
+            } else {
+              msg.style.color = "red";
+              msg.textContent = data.message;
+            }
+          })
+          .catch(() => {
+            msg.style.color = "red";
+            msg.textContent = "Gagal terhubung ke server!";
+          });
+      });
+    </script>
+  </body>
+</html>
